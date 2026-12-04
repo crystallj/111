@@ -1,0 +1,14 @@
+Crystal Player V1.2.3 GitHub 更新包（云幕 Nimbus 风格 UI）
+
+推荐更新方式：
+1. 先备份 GitHub 仓库当前内容。
+2. 解压 CrystalPlayer_V1.2.3_Source.zip。
+3. 将解压后的 CrystalPlayer 文件夹内全部文件上传到 GitHub 仓库根目录，覆盖同名旧文件。
+4. 确认隐藏目录 .github/workflows/build.yml 也已更新。
+5. 提交说明可填写：Fix settings save and add TMDB v3/v4 support (V1.2.3)。
+6. 打开仓库 Actions，运行 Build Crystal Player V1.2.3。
+7. 构建成功后，在本次运行记录的 Artifacts 下载 CrystalPlayer-V1.2.3-Windows-x64。
+
+本版本修复：横幅竖版海报不再放大糊字（改为模糊底+完整海报）；TMDB 改用 original 原图并选最大分辨率；分类行卡片按窗口宽度动态铺满，消除右侧留白。保留此前滚动条、设置保存等修复。
+保留 mpv 普通影片 / Dolby Vision 播放路径及 LibVLC 内置蓝光 ISO 播放路径；不改动 Emby 登录、DPAPI 凭据和多服务器管理。
+请勿把自己的 settings.json、Token 或服务器凭据上传到 GitHub。
