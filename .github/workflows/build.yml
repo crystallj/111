@@ -1,0 +1,44 @@
+name: Build Crystal Player V1.2.3
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore CrystalPlayer.csproj
+      - name: Publish Windows x64
+        run: dotnet publish CrystalPlayer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish/app
+      - name: Download mpv 0.42.0 Windows x64 full build
+        shell: pwsh
+        run: |
+          $url = "https://github.com/mpv-player/mpv/releases/download/v0.42.0/mpv-v0.42.0-x86_64-w64-mingw32-full.zip"
+          Invoke-WebRequest -Uri $url -OutFile mpv.zip
+          Expand-Archive mpv.zip -DestinationPath mpv-unpacked -Force
+          $exe = Get-ChildItem mpv-unpacked -Recurse -Filter mpv.exe | Select-Object -First 1
+          if (-not $exe) { throw "mpv.exe not found in the official mpv archive" }
+          New-Item -ItemType Directory -Force -Path publish/app/mpv | Out-Null
+          Copy-Item -Path (Join-Path $exe.Directory.FullName "*") -Destination publish/app/mpv -Recurse -Force
+          $license = Get-ChildItem mpv-unpacked -Recurse -Include LICENSE,LICENSE.GPL3,COPYING -File
+          foreach ($f in $license) { Copy-Item $f.FullName publish/app/mpv/ -Force }
+      - name: Package portable ZIP
+        shell: pwsh
+        run: Compress-Archive -Path publish\app\* -DestinationPath CrystalPlayer-V1.2.3-Windows-x64-Portable.zip -Force
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CrystalPlayer-V1.2.3-Windows-x64
+          path: CrystalPlayer-V1.2.3-Windows-x64-Portable.zip
